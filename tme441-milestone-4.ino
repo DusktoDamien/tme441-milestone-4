@@ -40,6 +40,17 @@ int main() {
   delay(3000);
   cam.begin(Serial3);
 
+  // Set the HuskyLens to tag recognition mode
+  cam.writeAlgorithm(ALGORITHM_TAG_RECOGNITION);
+  delay(2000);
+
+  initMotors();  // Configure motor pins for output
+
+  // Initialize communication interfaces
+  Serial.begin(115200);  // USB serial for debugging
+  HUSKYLENSResult result;
+
+
   /* Initialize the servo motor
   Replace PIN with the pin number connected to the servo motor control signal.
   The second and third parameters specify the minimum and maximum pulse widths
@@ -52,20 +63,7 @@ int main() {
   //   svm.write((180 - (i * 10)));
   //   delay(100);
   // }
-
-
-  // Set the HuskyLens to tag recognition mode
-  cam.writeAlgorithm(ALGORITHM_TAG_RECOGNITION);
-  delay(2000);
-
-  initMotors();  // Configure motor pins for output
-
-  // Initialize communication interfaces
-  Serial.begin(115200);  // USB serial for debugging
-  HUSKYLENSResult result;
-
-  // stm.setSpeed(15);
-  // stm.step(-683);  //open arm
+  delay(500);
 
   while (true) {
     if (millis() - initialTime < 45000) {  //Will not search more than 45sec
@@ -142,6 +140,7 @@ int main() {
  * Helper functions
  *******************************************************************************/
 //Drive to block and pick it up
+//No specified inputs or outputs
 void driveAndPickUpTag() {
   int stopDistance = 13;  //cm
   int range = rangeToTarget();
@@ -169,6 +168,7 @@ void driveAndPickUpTag() {
 }
 
 //Drive to boundary for boxes and place block
+//No specified inputs or outputs
 void driveAndDropTag() {
   float rotationToFaceBoundary = -((atan2((-robot_pose.y), (75 - robot_pose.x)) - robot_pose.theta));
   rotateCCW((atan2(sin(rotationToFaceBoundary), cos(rotationToFaceBoundary))) * RAD_TO_DEG);  //Face boundary
@@ -189,6 +189,9 @@ void driveAndDropTag() {
 }
 
 //Check if tag is in list of ignored tags
+//Input: April tag ID
+//Output: boolean, True if tag is not on the list of tags to ignore
+//                 False if tag is on the list of tags to ignore
 bool shouldNotIgnore(int tagID) {
   for (int i = 0; i < 4; i++) {
     if (ignoredTags[i] == tagID) {
@@ -198,6 +201,8 @@ bool shouldNotIgnore(int tagID) {
   return true;
 }
 
+//Find distance and heading to origin and go there
+//No specified inputs or outputs
 void returnToOrigin() {
   delay(500);
   float rotationToOrigin = -((atan2((-robot_pose.y), (-robot_pose.x)) - robot_pose.theta));
